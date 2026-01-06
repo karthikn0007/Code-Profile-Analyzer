@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>LeetCode Profile Analyzer</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<h2>Fetch & Save LeetCode Profile</h2>
+
+<input type="text" id="fetchUser" placeholder="Enter LeetCode Username">
+<button onclick="fetchProfile()">Fetch Profile</button>
+<p id="fetchMsg"></p>
+
+
+<hr>
+
+<h2>View Profile From Database</h2>
+
+<input type="text" id="viewUser" placeholder="Enter LeetCode Username">
+<button onclick="viewProfile()">Get Profile</button>
+
+<p id="userDetails"></p>
+
+<canvas id="chart" width="400" height="200"></canvas>
+
+
+<script>
+
+    async function fetchProfile() {
+        let username = document.getElementById("fetchUser").value;
+
+        let res = await fetch(`/api/leetcode/fetch/${username}`, { method: "POST" });
+
+        if(res.ok){
+            document.getElementById("fetchMsg").innerHTML =
+                "✅ Successfully fetched & saved!";
+        } else {
+            document.getElementById("fetchMsg").innerHTML =
+                "❌ Failed to fetch profile";
+        }
+    }
+
+
+
+    async function viewProfile() {
+        let username = document.getElementById("viewUser").value;
+
+        let res = await fetch(`/api/leetcode/${username}`);
+        let data = await res.json();
+
+        document.getElementById("userDetails").innerHTML =
+            ` ${data.username} <br>
+             Easy: ${data.easySolved} |
+             Medium: ${data.mediumSolved} |
+             Contribution: ${data.contributionPoints} |
+             Hard: ${data.hardSolved}`;
+
+        drawChart(data);
+    }
+
+
+
+    function drawChart(data){
+
+        const ctx = document.getElementById("chart").getContext("2d");
+
+        new Chart(ctx, {
+            type: "bar",
+            data: {
+                labels: ["Easy", "Medium", "Hard"],
+                datasets: [{
+                    label: "Problems Solved",
+                    data: [data.easySolved, data.mediumSolved, data.hardSolved]
+                }]
+            }
+        });
+    }
+
+</script>
+
+</body>
+</html>
