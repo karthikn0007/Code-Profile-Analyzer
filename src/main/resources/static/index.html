@@ -1,81 +1,346 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>LeetCode Profile Analyzer</title>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <meta charset="UTF-8">
+    <title>Code Profile Analyzer</title>
+
+    <style>
+        body {
+            font-family: "Segoe UI", Roboto, Arial, sans-serif;
+            background-color: #0F172A;   /* Dark */
+            color: #0F172A;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1000px;
+            margin: 30px auto;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 5px;
+            color: #FFFFFF;
+            font-weight: 600;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #CBD5E1;
+            margin-bottom: 30px;
+        }
+
+        /* INPUT SECTION */
+        .input-box {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 15px;
+        }
+
+        input {
+            padding: 10px 14px;
+            width: 250px;
+            border-radius: 6px;
+            border: 1px solid #E5E7EB;
+            font-size: 14px;
+        }
+
+        button {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            background: #2563EB;   /* Primary blue */
+            color: #FFFFFF;
+            font-weight: 500;
+        }
+
+        button:hover {
+            background: #1D4ED8;
+        }
+
+        .status {
+            text-align: center;
+            margin-right: 130px;
+            margin-bottom: 30px;
+            font-weight: 500;
+            color: #16A34A;
+        }
+
+        /* PROFILE CARD */
+        .profile-card {
+            background: #FFFFFF;
+            border-radius: 14px;
+            padding: 24px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+            margin-bottom: 25px;
+            display: none;
+        }
+
+        .profile-header {
+            margin-bottom: 15px;
+        }
+
+        .profile-header h2 {
+            margin: 0;
+            font-weight: 600;
+            color: #0F172A;
+        }
+
+        .profile-header span {
+            color: #64748B;
+            font-size: 14px;
+        }
+
+        .profile-info {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .info-box {
+            background: #F8FAFC;
+            padding: 16px;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid #E5E7EB;
+        }
+
+        .info-box strong {
+            display: block;
+            margin-bottom: 6px;
+            color: #475569;
+            font-size: 14px;
+        }
+
+        /* SOLVED BOXES */
+        .solved-boxes {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .solved {
+            flex: 1;
+            background: #F8FAFC;
+            border-radius: 12px;
+            padding: 18px;
+            text-align: center;
+            border: 1px solid #E5E7EB;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .easy {
+            font-weight: bold;
+            color: #16A34A;
+            background: #ECFDF5;
+        }
+
+        .medium {
+            color: #D97706;
+            font-weight: bold;
+            background: #FFF7ED;
+        }
+
+        .hard {
+            color: #DC2626;
+            font-weight: bold;
+            background: #FEF2F2;
+        }
+
+        /* LANGUAGES */
+        p strong {
+            color: #334155;
+        }
+
+        #languages {
+            color: #475569;
+            font-size: 14px;
+        }
+
+        /* RECENTLY VIEWED */
+        .recent-section {
+            margin-top: 40px;
+        }
+
+        .recent-section h3 {
+            color: #FFFFFF;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+
+        .recent-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 15px;
+        }
+
+        .recent-card {
+            background: #FFFFFF;
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+            transition: transform 0.2s ease;
+        }
+
+        .recent-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .recent-card h4 {
+            margin: 0 0 8px 0;
+            color: #0F172A;
+            font-weight: 600;
+        }
+
+        .recent-card p {
+            margin: 4px 0;
+            font-size: 14px;
+            color: #475569;
+        }
+    </style>
 </head>
+
 <body>
 
-<h2>Fetch & Save LeetCode Profile</h2>
+<div class="container">
 
-<input type="text" id="fetchUser" placeholder="Enter LeetCode Username">
-<button onclick="fetchProfile()">Fetch Profile</button>
-<p id="fetchMsg"></p>
+    <h1 style="color: white;">Code Profile Analyzer</h1>
+    <div class="subtitle">LeetCode Profile Viewer</div>
 
+    <!-- INPUT -->
+    <div class="input-wrapper">
+        <div class="input-box">
+            <input type="text" id="username" placeholder="Enter LeetCode username">
+            <button onclick="fetchProfile()">Fetch</button>
+            <button onclick="viewProfile()">View</button>
+        </div>
 
-<hr>
+        <div id="status" class="status"></div>
+    </div>
 
-<h2>View Profile From Database</h2>
+    <!-- PROFILE CARD -->
+    <div id="profileCard" class="profile-card">
 
-<input type="text" id="viewUser" placeholder="Enter LeetCode Username">
-<button onclick="viewProfile()">Get Profile</button>
+        <div class="profile-header">
+            <h2 id="name"></h2>
+            <span id="usernameText"></span>
+        </div>
 
-<p id="userDetails"></p>
+        <div class="profile-info">
+            <div class="info-box">
+                <strong>Global Rank</strong>
+                <div id="rank"></div>
+            </div>
+            <div class="info-box">
+                <strong>Contribution Points</strong>
+                <div id="points"></div>
+            </div>
+            <div class="info-box">
+                <strong>Total Solved</strong>
+                <div id="totalSolved"></div>
+            </div>
+        </div>
 
-<canvas id="chart" width="400" height="200"></canvas>
+        <p><strong>Languages:</strong> <span id="languages"></span></p>
 
+        <div class="solved-boxes">
+            <div class="solved easy">
+                <h3 id="easy"></h3>
+                Easy
+            </div>
+            <div class="solved medium">
+                <h3 id="medium"></h3>
+                Medium
+            </div>
+            <div class="solved hard">
+                <h3 id="hard"></h3>
+                Hard
+            </div>
+        </div>
+    </div>
+
+    <!-- RECENTLY VIEWED -->
+    <div class="recent-section">
+        <h3>Recently Viewed Profiles</h3>
+        <div id="recentGrid" class="recent-grid"></div>
+    </div>
+
+</div>
 
 <script>
 
     async function fetchProfile() {
-        let username = document.getElementById("fetchUser").value;
+        const username = document.getElementById("username").value;
+        if (!username) return;
 
-        let res = await fetch(`/api/leetcode/fetch/${username}`, { method: "POST" });
+        const res = await fetch(`/api/leetcode/fetch/${username}`, { method: "POST" });
 
-        if(res.ok){
-            document.getElementById("fetchMsg").innerHTML =
-                "✅ Successfully fetched & saved!";
-        } else {
-            document.getElementById("fetchMsg").innerHTML =
-                "❌ Failed to fetch profile";
-        }
+        const status = document.getElementById("status");
+
+                if (res.ok) {
+                    status.innerText = "✅ Successfully fetched & saved";
+                    status.style.color = "#16A34A";
+                    viewProfile();
+                    loadRecent();
+                } else {
+                    status.innerText = "❌ Failed to fetch";
+                    status.style.color = "#DC2626";
+                }
     }
 
+    async function viewProfile(selectedUsername) {
+    const username =
+        selectedUsername || document.getElementById("username").value;
 
+    if (!username) return;
 
-    async function viewProfile() {
-        let username = document.getElementById("viewUser").value;
+    const res = await fetch(`/api/leetcode/${username}`);
+    if (!res.ok) return;
 
-        let res = await fetch(`/api/leetcode/${username}`);
-        let data = await res.json();
+    const data = await res.json();
 
-        document.getElementById("userDetails").innerHTML =
-            ` ${data.username} <br>
-             Easy: ${data.easySolved} |
-             Medium: ${data.mediumSolved} |
-             Contribution: ${data.contributionPoints} |
-             Hard: ${data.hardSolved}`;
+    document.getElementById("profileCard").style.display = "block";
 
-        drawChart(data);
-    }
+    document.getElementById("name").innerText = data.name || "LeetCode User";
+    document.getElementById("usernameText").innerText = data.username;
+    document.getElementById("rank").innerText = data.ranking;
+    document.getElementById("points").innerText = data.contributionPoints;
+    document.getElementById("totalSolved").innerText = data.totalSolved;
 
+    document.getElementById("easy").innerText = data.easySolved;
+    document.getElementById("medium").innerText = data.mediumSolved;
+    document.getElementById("hard").innerText = data.hardSolved;
 
+    document.getElementById("languages").innerText =
+        data.leetcodeLanguages || "Not available";
+}
 
-    function drawChart(data){
+    async function loadRecent() {
+        const res = await fetch(`/api/leetcode/recent`);
+        if (!res.ok) return;
 
-        const ctx = document.getElementById("chart").getContext("2d");
+        const list = await res.json();
+        const grid = document.getElementById("recentGrid");
+        grid.innerHTML = "";
 
-        new Chart(ctx, {
-            type: "bar",
-            data: {
-                labels: ["Easy", "Medium", "Hard"],
-                datasets: [{
-                    label: "Problems Solved",
-                    data: [data.easySolved, data.mediumSolved, data.hardSolved]
-                }]
-            }
+        list.forEach(p => {
+            grid.innerHTML += `
+    <div class="recent-card" onclick="viewProfile('${p.username}')"
+         style="cursor: pointer;">
+        <h4>${p.username}</h4>
+        <p>Total Solved: ${p.totalSolved}</p>
+        <p>Contributions: ${p.contributionPoints}</p>
+    </div>
+`;
         });
     }
+
+    loadRecent();
 
 </script>
 

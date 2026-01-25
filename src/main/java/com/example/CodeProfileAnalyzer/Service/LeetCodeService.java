@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.http.*;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Map;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -27,11 +28,12 @@ public class LeetCodeService {
         {
           matchedUser(username: "%s") {
             username
+            profile {
+              realName
+              ranking
+            }
             contributions {
               points
-            }
-            profile {
-              ranking
             }
             submitStatsGlobal {
               acSubmissionNum {
@@ -39,6 +41,11 @@ public class LeetCodeService {
                 count
               }
             }
+         
+            languageProblemCount {
+               languageName
+               problemsSolved
+              }
           }
         }
         """.formatted(username);
@@ -53,7 +60,7 @@ public class LeetCodeService {
 
         String json = rest.postForObject(API_URL, req, String.class);
 
-        // --- parse JSON (simplified using Jackson) ---
+        // parse JSON
         ObjectMapper mapper = new ObjectMapper();
 
         JsonNode root;
@@ -61,14 +68,34 @@ public class LeetCodeService {
             root = mapper.readTree(json)
                     .path("data")
                     .path("matchedUser");
+            if (root.isMissingNode() || root.isNull()) {
+                throw new RuntimeException("Invalid LeetCode username");
+            }
+
         } catch (Exception e) {
             throw new RuntimeException("Failed to parse LeetCode response", e);
         }
 
-//        var mapper = new com.fasterxml.jackson.databind.ObjectMapper();
-//        var root = mapper.readTree(json)
-//                .path("data")
-//                .path("matchedUser");
+        String realName = root.path("profile").path("realName").asText(null);
+        StringBuilder languages = new StringBuilder();
+
+        for (JsonNode lang : root.path("languageProblemCount")) {
+            String langName = lang.path("languageName").asText();
+            if (!langName.isEmpty()) {
+                if (languages.length() > 0) languages.append(", ");
+                languages.append(langName);
+            }
+        }
+
+//        StringBuilder skills = new StringBuilder();
+//
+//        for (JsonNode skill : root.path("profile").path("skillTags")) {
+//            String skillName = skill.path("name").asText();
+//            if (!skillName.isEmpty()) {
+//                if (skills.length() > 0) skills.append(", ");
+//                skills.append(skillName);
+//            }
+//        }
 
         int contribution = root.path("contributions").path("points").asInt();
         int ranking = root.path("profile").path("ranking").asInt();
@@ -100,6 +127,9 @@ public class LeetCodeService {
         p.setMediumSolved(medium);
         p.setHardSolved(hard);
         p.setRanking(ranking);
+        p.setName(realName);
+        p.setLeetcodeLanguages(languages.toString());
+//        p.setSkills(skills.toString());
         p.setContributionPoints(contribution);
         p.setLastUpdated(LocalDateTime.now());
 
@@ -110,5 +140,9 @@ public class LeetCodeService {
         return repo.findByUsername(username)
                 .orElse(null);
     }
-}
 
+    public List<LeetCodeProfile> getRecentProfiles() {
+        return repo.findAllByOrderByIdDesc();
+    }
+
+}

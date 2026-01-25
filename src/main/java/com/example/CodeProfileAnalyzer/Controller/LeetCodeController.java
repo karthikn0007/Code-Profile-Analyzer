@@ -5,6 +5,8 @@ import com.example.CodeProfileAnalyzer.Service.LeetCodeService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/leetcode")
 public class LeetCodeController {
@@ -17,8 +19,12 @@ public class LeetCodeController {
 
     // scrape + save + return data
     @PostMapping("/fetch/{username}")
-    public ResponseEntity<LeetCodeProfile> fetch(@PathVariable String username) {
-        return ResponseEntity.ok(service.fetchAndSave(username));
+    public ResponseEntity<?> fetch(@PathVariable String username) {
+        try {
+            return ResponseEntity.ok(service.fetchAndSave(username));
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
     }
 
     // fetch from DB only
@@ -29,5 +35,11 @@ public class LeetCodeController {
                 ? ResponseEntity.notFound().build()
                 : ResponseEntity.ok(profile);
     }
+
+    @GetMapping("/recent")
+    public ResponseEntity<List<LeetCodeProfile>> recent() {
+        return ResponseEntity.ok(service.getRecentProfiles());
+    }
+
 }
 

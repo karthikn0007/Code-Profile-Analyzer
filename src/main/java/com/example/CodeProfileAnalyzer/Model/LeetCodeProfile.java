@@ -17,6 +17,12 @@ public class LeetCodeProfile {
     @Column(nullable = false, unique = true)
     private String username;
 
+    @Column(name = "name")
+    private String name;
+
+    @Column(name = "leetcode_languages", length = 500)
+    private String leetcodeLanguages;
+
     private Integer totalSolved;
     private Integer easySolved;
     private Integer mediumSolved;
@@ -27,6 +33,6 @@ public class LeetCodeProfile {
 
     private LocalDateTime lastUpdated;
 
-    // getters & setters
+
 }
 
